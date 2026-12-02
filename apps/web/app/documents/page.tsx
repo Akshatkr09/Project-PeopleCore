@@ -1,0 +1,3 @@
+import { PageHeader } from '@/components/page-header';
+import { FileLock2 } from 'lucide-react';
+export default function DocumentsPage(){return <><PageHeader eyebrow="Employee records" title="Documents" description="Manage employee documents with role-scoped visibility."/><div className="panel p-8 text-center"><FileLock2 className="mx-auto mb-3 text-[#c2c8d2]" size={28}/><h2 className="text-sm font-bold">Secure document vault</h2><p className="mx-auto mt-2 max-w-lg text-xs leading-6 text-[#667085]">The document metadata model includes employee ownership, visibility classification and storage keys. A production storage adapter, signed download flow and upload UI are not enabled in this foundation build.</p></div></>}
