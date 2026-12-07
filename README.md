@@ -54,6 +54,9 @@ See [architecture](docs/ARCHITECTURE.md) and [15-assessment map](docs/ASSESSMENT
 
 The seed script creates five local-only accounts: `admin@peoplecore.local`, `manager@peoplecore.local`, `employee@peoplecore.local`, `hr@peoplecore.local`, and `payroll@peoplecore.local`. All use `ChangeMe123!` for local demonstration. Change/remove these credentials before any deployment; never use the demo password publicly.
 
+## Deploy for free (live demo)
+An easy free stack — Vercel (web) + Render (API and payroll) + Neon (PostgreSQL) — is documented step by step in [docs/DEPLOY-FREE.md](docs/DEPLOY-FREE.md). The repo ships a `render.yaml` blueprint and a first-boot script that creates the schema and seeds the demo data. Set `DEMO_PASSWORD` before the first deploy instead of keeping the default demo password.
+
 ## Environment variables
 See `.env.example`. `DATABASE_URL`, JWT secrets, `REDIS_URL`, and service URLs are validated at API startup. Do not commit `.env`.
 

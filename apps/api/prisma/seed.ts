@@ -5,7 +5,8 @@ loadDotEnv({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../../../.e
 import bcrypt from 'bcryptjs';
 import { PrismaClient, Role, Prisma } from '@prisma/client';
 const prisma = new PrismaClient();
-const DEMO_PASSWORD = 'ChangeMe123!';
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD?.trim() || 'ChangeMe123!';
+if (DEMO_PASSWORD.length < 10) throw new Error('DEMO_PASSWORD must be at least 10 characters (login validation requires 10+).');
 
 async function main() {
   const departmentRows = [
@@ -48,7 +49,7 @@ async function main() {
   ];
   const employeeIds = new Map<string, string>();
   for (const [index, item] of accountSeeds.entries()) {
-    const user = await prisma.user.upsert({ where: { email: item.email }, update: { role: item.role, isActive: true }, create: { email: item.email, passwordHash, role: item.role } });
+    const user = await prisma.user.upsert({ where: { email: item.email }, update: { role: item.role, isActive: true, passwordHash }, create: { email: item.email, passwordHash, role: item.role } });
     const manager = item.role === Role.EMPLOYEE ? employeeIds.get('manager@peoplecore.local') : undefined;
     const employee = await prisma.employee.upsert({
       where: { employeeCode: item.employeeCode },
@@ -121,7 +122,7 @@ async function main() {
     create: { employeeId: onboardingEmployee, status: 'COMPLETED', tasks: [{ label: 'Account provisioning', completed: true }, { label: 'Policy acknowledgement', completed: true }, { label: 'Team introduction', completed: true }], startedAt: new Date('2024-01-15'), completedAt: new Date('2024-01-19') },
   });
 
-  console.log('Seeded synthetic PeopleCore workspace. All demo accounts use the local-only password: ChangeMe123!');
+  console.log(`Seeded synthetic PeopleCore workspace. All demo accounts use the demo password from DEMO_PASSWORD (default: ChangeMe123!).`);
   console.log('Accounts: admin@peoplecore.local, manager@peoplecore.local, employee@peoplecore.local, hr@peoplecore.local, payroll@peoplecore.local');
 }
 

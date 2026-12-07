@@ -1,6 +1,8 @@
 # PeopleCore deployment and operations runbook
 
 > This is a deployment blueprint for the learning project. No cloud deployment, domain, TLS certificate, production secret store, or external backup target is provisioned by this repository. Do not claim a live production deployment until these steps have been completed and evidenced.
+>
+> For a free, demo-grade live deployment (Vercel + Render + Neon), see [DEPLOY-FREE.md](DEPLOY-FREE.md). That guide is for demonstration only and does not satisfy the production requirements below.
 
 ## Environments and secrets
 - Keep `.env` out of Git. Use separate secret sets for local, staging, and production.

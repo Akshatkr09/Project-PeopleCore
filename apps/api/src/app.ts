@@ -19,6 +19,8 @@ import { performanceRouter } from './modules/performance/performance.routes.js';
 export const app = express();
 
 app.disable('x-powered-by');
+// Hosted platforms (Render, Fly, etc.) terminate TLS at one proxy in front of us.
+app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({ origin: env.WEB_URL, credentials: true }));
 app.use(express.json({ limit: '1mb' }));

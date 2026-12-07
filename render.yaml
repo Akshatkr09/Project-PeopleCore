@@ -1,0 +1,41 @@
+# Free Render Blueprint for PeopleCore.
+# Creates two free web services (API + Python payroll engine).
+# PostgreSQL is hosted separately on Neon's free tier; see docs/DEPLOY-FREE.md.
+services:
+  - type: web
+    name: peoplecore-payroll
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: services/payroll
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+
+  - type: web
+    name: peoplecore-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: .
+    buildCommand: npm ci --include=dev && npm run db:generate && npm --workspace apps/api run build
+    startCommand: node apps/api/scripts/start.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_URL
+        sync: false
+      - key: PAYROLL_SERVICE_URL
+        sync: false
