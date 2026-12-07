@@ -10,3 +10,6 @@ __pycache__/
 !.env.example
 *.log
 .DS_Store
+
+# Generated TypeScript build information
+*.tsbuildinfo
