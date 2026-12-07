@@ -30,6 +30,55 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  payroll:
+    build:
+      context: ./services/payroll
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8101:8101"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8101/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      API_PORT: 4100
+      DATABASE_URL: postgresql://peoplecore:peoplecore_dev@postgres:5432/peoplecore?schema=public
+      REDIS_URL: redis://redis:6379
+      PAYROLL_SERVICE_URL: http://payroll:8101
+      WEB_URL: http://localhost:3001
+    ports:
+      - "4100:4100"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      payroll:
+        condition: service_healthy
+    command: ["sh", "-c", "npx prisma migrate deploy --schema apps/api/prisma/schema.prisma && node apps/api/dist/server.js"]
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4100/api/v1
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:4100/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
 volumes:
   peoplecore_pgdata:
   peoplecore_redisdata:

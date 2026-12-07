@@ -77,6 +77,8 @@ Base path: `/api/v1`.
 - `/leave`: leave types, requests and decisions.
 - `/payroll`: pay periods, calculation, approval and owner/role-checked payslip retrieval.
 - `/audit`: HR/admin audit event query.
+- `/performance`: scoped review listing, reviewer submission, employee acknowledgement.
+- `/onboarding`: employee checklist retrieval and HR-managed checklist updates.
 - `/health`: service health.
 
 FastAPI docs are available at `http://localhost:8101/docs` while the payroll service is running.
@@ -89,4 +91,4 @@ FastAPI docs are available at `http://localhost:8101/docs` while the payroll ser
 - The system does not connect to a bank or execute payments. The current payroll calculations are configurable demonstration rules, not statutory tax, provident-fund, or legal payroll advice.
 
 ## Current implementation status
-This is the foundation release. The [assessment map](docs/ASSESSMENT-MAP.md) distinguishes implemented foundations from incomplete assessment scope. Specifically, production deployment, persistent worker recovery, third-party integrations, secure document storage, comprehensive performance workflows, all analytics, and full end-to-end/security evidence remain to be completed. Do not claim all 15 assessments are complete yet.
+This is an evolving assessment implementation. Performance and onboarding API workflows are included in the workflow phase; secure binary document storage, complete workforce analytics, provider-backed integrations, production cloud deployment, and full end-to-end/security evidence remain to be completed. The [assessment map](docs/ASSESSMENT-MAP.md) distinguishes implemented foundations from incomplete assessment scope. Specifically, production deployment, persistent worker recovery, third-party integrations, secure document storage, comprehensive performance workflows, all analytics, and full end-to-end/security evidence remain to be completed. Do not claim all 15 assessments are complete yet.

@@ -1,0 +1,413 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PeopleCore API",
+    "version": "1.0.0",
+    "description": "REST API for the PeopleCore HRMS learning project. Uses synthetic data; not a payment processor or statutory payroll system."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4100/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "SuccessEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {}
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "security": [],
+        "summary": "Authenticate a user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access and refresh tokens"
+          },
+          "400": {
+            "description": "Invalid payload"
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        }
+      }
+    },
+    "/employees": {
+      "get": {
+        "summary": "List employees",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated employee list"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create employee (HR/Admin)",
+        "responses": {
+          "201": {
+            "description": "Employee created"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/attendance": {
+      "get": {
+        "summary": "List attendance records",
+        "responses": {
+          "200": {
+            "description": "Attendance records"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create or update attendance punch",
+        "responses": {
+          "200": {
+            "description": "Attendance saved"
+          },
+          "409": {
+            "description": "Conflicting attendance"
+          }
+        }
+      }
+    },
+    "/leave": {
+      "get": {
+        "summary": "List leave requests",
+        "responses": {
+          "200": {
+            "description": "Leave requests"
+          }
+        }
+      },
+      "post": {
+        "summary": "Submit leave request (idempotent)",
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "200": {
+            "description": "Idempotent replay"
+          },
+          "409": {
+            "description": "Overlap or balance conflict"
+          }
+        }
+      }
+    },
+    "/leave/{id}/decision": {
+      "post": {
+        "summary": "Approve or reject a leave request",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Decision saved"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "409": {
+            "description": "Invalid state or insufficient balance"
+          }
+        }
+      }
+    },
+    "/payroll/periods": {
+      "get": {
+        "summary": "List payroll periods",
+        "responses": {
+          "200": {
+            "description": "Payroll periods"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create payroll period",
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "409": {
+            "description": "Duplicate period or idempotency key"
+          }
+        }
+      }
+    },
+    "/payroll/periods/{id}/calculate": {
+      "post": {
+        "summary": "Calculate a payroll period using the Python Decimal service",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calculated/recalculated draft payroll"
+          },
+          "409": {
+            "description": "Approved/finalized period is locked"
+          },
+          "502": {
+            "description": "Payroll engine unavailable"
+          }
+        }
+      }
+    },
+    "/payroll/periods/{id}/approve": {
+      "post": {
+        "summary": "Approve a reviewed payroll period",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approved"
+          },
+          "409": {
+            "description": "Invalid payroll state"
+          }
+        }
+      }
+    },
+    "/payroll/payslips/{id}": {
+      "get": {
+        "summary": "Retrieve a payslip with resource-level authorization",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payslip"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/performance": {
+      "get": {
+        "summary": "List performance reviews visible to the caller",
+        "responses": {
+          "200": {
+            "description": "Reviews"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a review as manager/HR/Admin",
+        "responses": {
+          "201": {
+            "description": "Review created"
+          }
+        }
+      }
+    },
+    "/performance/{id}": {
+      "patch": {
+        "summary": "Submit reviewer feedback or acknowledge as employee",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Review updated"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "409": {
+            "description": "Invalid review state"
+          }
+        }
+      }
+    },
+    "/onboarding/{employeeId}": {
+      "get": {
+        "summary": "Read employee onboarding checklist",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employeeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checklist"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace onboarding checklist (HR/Admin)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "employeeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checklist saved"
+          }
+        }
+      }
+    },
+    "/audit": {
+      "get": {
+        "summary": "List audit events (HR/Admin)",
+        "responses": {
+          "200": {
+            "description": "Paginated audit events"
+          }
+        }
+      }
+    }
+  }
+}
