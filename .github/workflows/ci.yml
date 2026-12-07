@@ -1,4 +1,4 @@
-name: PeopleCore CI
+﻿name: PeopleCore CI
 on:
   push:
     branches: [main, develop]
@@ -19,7 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm install
       - run: npm run db:generate
       - run: npm --workspace apps/api run lint
@@ -32,7 +31,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm install
       - run: npm --workspace apps/web run lint
       - run: npm --workspace apps/web run build
@@ -56,3 +54,4 @@ jobs:
         run: docker compose config --quiet
       - name: Build application images
         run: docker compose build
+
