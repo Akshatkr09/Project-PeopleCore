@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4100/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = typeof window !== 'undefined' ? sessionStorage.getItem('peoplecore_access_token') : null;
   const response = await fetch(`${API_URL}${path}`, { ...init, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...init.headers }, cache: 'no-store' });
